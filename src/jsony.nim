@@ -194,12 +194,14 @@ proc parseUnicodeEscape(s: string, i: var int): int =
   # with.
   if (result and 0xfc00) == 0xd800:
     inc i
-    if s[i] != '\\':
+    if i >= s.len or s[i] != '\\':
       error("Found an Orphan Surrogate.", i)
     inc i
-    if s[i] != 'u':
+    if i >= s.len or s[i] != 'u':
       error("Found an Orphan Surrogate.", i)
     inc i
+    if i + 4 > s.len:
+      error("Expected unicode escape hex but end reached.", i)
     let nextRune = parseHexInt(s[i ..< i + 4])
     i += 3
     if (nextRune and 0xfc00) == 0xdc00:
